@@ -1,0 +1,95 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر الالتواء ثلاثي الأبعاد</title>
+<meta name="claude:search" content="مختبر تفاعلي لواجبات الالتواء في مقاومة المواد. يدوّر المستخدم أعمدة ثلاثية الأبعاد، يغيّر المعطيات، ويتابع الحل خطوة بخطوة مع توزيع إجهاد القص على المقطع.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3f6;--p:#fff;--i:#12303f;--m:#587280;--a:#0b7285;--w:#a85400;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1d27;--p:#152b38;--i:#e4f0f5;--m:#97b3c0;--a:#4fc3d9;--w:#ffb35c}}
+:root[data-theme=dark]{--bg:#0d1d27;--p:#152b38;--i:#e4f0f5;--m:#97b3c0;--a:#4fc3d9;--w:#ffb35c}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--i);font:16px/1.7 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:12px}
+h1{font-size:1.3rem;margin:4px 0}button{font:inherit;padding:6px 14px;border:1px solid var(--a);background:none;color:var(--i);border-radius:6px}button[aria-pressed=true],.go{background:var(--a);color:var(--bg)}
+nav{display:flex;gap:6px;flex-wrap:wrap}section,canvas{background:var(--p);border-radius:8px;padding:10px;margin-top:10px}canvas{width:100%;display:block;padding:0}#v{touch-action:none}
+label{display:inline-block;margin:0 0 6px 8px;color:var(--m)}input[type=number]{width:88px;font:inherit;background:var(--bg);color:var(--i);border:1px solid var(--m);border-radius:4px;direction:ltr}input[type=range]{width:100%}
+.f{direction:ltr;text-align:left;font-family:ui-monospace,monospace;overflow-x:auto;white-space:nowrap}li{margin-bottom:10px}.w{color:var(--w)}
+</style></head><body><main>
+<h1>مختبر الالتواء ثلاثي الأبعاد</h1><nav id="tabs"></nav>
+<section><div id="q"></div><div id="in"></div></section>
+<div style="margin-top:10px"><button class="go" id="all">إعادة الضبط إلى قيم السؤال</button></div>
+<canvas id="v" aria-label="نموذج العمود، اسحب للتدوير"></canvas>
+<label style="display:block">مضاعف الأحمال: <b id="lv">100%</b><input id="lm" type="range" min="50" max="300" step="5" value="100"></label>
+<section id="live" aria-live="polite"></section>
+<label style="display:block">Twist exaggeration: تضخيم شكل الالتواء (للرؤية فقط، لا يغيّر النتائج)<input id="tw" type="range" min="0" max="100" value="50"></label>
+<section><b>المقطع العرضي وتوزيع القص</b><div id="segs"></div><div style="display:flex;direction:ltr;height:14px;margin-top:8px"><i style="flex:4;background:linear-gradient(to right,hsl(220 75% 48%),hsl(165 75% 48%),hsl(110 75% 48%),hsl(55 75% 48%),hsl(0 75% 48%))"></i><i style="flex:1;background:hsl(290 75% 48%)"></i></div><div id="leg" style="display:flex;direction:ltr;font-size:.8rem"></div><div>أزرق: قص قليل. أخضر وأصفر: متوسط. أحمر: عند الحد. بنفسجي: تجاوز الحد.</div><div id="stat"></div><canvas id="s"></canvas><input id="rho" type="range" min="0" max="100" value="100" aria-label="نصف القطر"><div id="rv" class="f"></div></section>
+<section><b>أين يقع الإجهاد؟</b><p>قص τ: على المقطع العرضي باتجاه مماسي (عمودي على نصف القطر)، صفر في المركز وأقصاه عند السطح الخارجي، وهو النقطة البيضاء على النموذج. ويرافقه قص مساوٍ بمحاذاة طول العمود.</p><p>الإجهاد العادي σ: صفر على المقطع العرضي في الالتواء الخالص. يظهر على مستويات مائلة 45° عند السطح: شد في قطر وضغط في الآخر، وقيمته σ = ±τ. (الاتجاه ينعكس بانعكاس العزم).</p><svg viewBox="0 0 200 150" width="220" style="display:block;margin:auto;direction:ltr" fill="none" stroke="currentColor" stroke-width="2"><path d="M65 40h70v70h-70z"/><path d="M70 30h60l-8-5M130 120h-60l8 5M145 105v-60l-5 8M55 45v60l5-8"/><path stroke="#e0483c" d="M100 75l48-48h-10m10 0v10M100 75l-48 48h10m-10 0v-10"/><path stroke="#2f7fd6" d="M52 27l36 36v-10m0 10h-10M148 123l-36-36v10m0-10h10"/><g stroke="none" fill="currentColor" font-size="13"><text x="96" y="18">τ</text><text x="152" y="25">+σ</text><text x="30" y="22">−σ</text></g></svg></section>
+<section><b>الحل خطوة بخطوة (ثابت على معطيات السؤال)</b><ol id="st"></ol><button class="go" id="nx">الخطوة التالية</button> <button id="rs">من البداية</button></section>
+</main><script>
+const $=i=>document.getElementById(i),P=Math.PI,f=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):'—',F=s=>`<div class="f">${s}</div>`;
+const LABS=[
+{n:'س3: العمود المثبت',q:'<h3>السؤال 3: العمود المثبت من طرف (P-322)</h3>عمود فولاذي مصمت. أوجد القطر المطلوب: τ ≤ 60 MPa وزاوية الدوران عند الطرف الحر ≤ 4°. العزمان متعاكسان.',
+in:{T1:['العزم الأوسط N·m',750],T2:['عزم الطرف N·m',1200],L:['طول كل جزء m',2.5],t:['τ MPa',60],a:['θ°',4],G:['G GPa',83]},
+run(v){const A=Math.abs(v.T2-v.T1),B=Math.abs(v.T2),sum=(v.T2-v.T1+v.T2)*v.L,dt=Math.cbrt(16*Math.max(A,B)*1e3/(P*v.t)),da=Math.pow(32*Math.abs(sum)*1e6/(P*v.G*1e3*v.a*P/180),.25),d=Math.max(dt,da);
+const sg=(n,T)=>({n,T,L:v.L,r:d/2,ri:0,tau:16*T*1e3/(P*d**3)});
+return{segs:[sg('الجزء المثبت',A),sg('الجزء الحر',B)],marks:['الجدار',v.T1+' N·m',v.T2+' N·m'],steps:[
+'اقطع العمود من الطرف الحر باتجاه الجدار لإيجاد العزم الداخلي (العزمان متعاكسان فيُطرحان).'+F(`T_free = ${v.T2} N·m`)+F(`T_fixed = ${v.T2} − ${v.T1} = ${f(v.T2-v.T1,0)} N·m`),
+'شرط الإجهاد: نستخدم أكبر عزم داخلي.'+F('τ = 16T / (π d³)')+F(`d ≥ ${f(dt)} mm`),
+'شرط زاوية الدوران: حوّل الزاوية إلى radian واجمع الجزأين.'+F('θ = Σ TL/(GJ), J = πd⁴/32')+F(`ΣTL = ${f(sum,0)} N·m²`)+F(`d ≥ ${f(da)} mm`),
+`نختار القطر الأكبر حتى يتحقق الشرطان:<div class="f w">d = ${f(d)} mm</div>`]}}},
+{n:'س4: البكرات',q:'<h3>السؤال 4: عمود البكرات الثلاث</h3>أوجد أصغر قطر مسموح لـ AB و BC عند τ = 60 MPa. العزوم: A = 400، B = 1200، C = 800 N·m. الأطوال: AB = 1.2 m، BC = 1.8 m.',
+in:{TA:['TA N·m',400],TC:['TC N·m',800],t:['τ MPa',60]},
+run(v){const sg=(n,T)=>{const d=Math.cbrt(16*Math.abs(T)*1e3/(P*v.t));return{n,T:Math.abs(T),L:1.5,r:d/2,ri:0,tau:v.t,d}},a=sg('AB',v.TA),c=sg('BC',v.TC);
+return{segs:[a,c],pul:1,marks:['A '+v.TA,'B '+(v.TA+v.TC),'C '+v.TC],steps:[
+'توازن العزوم حول محور العمود:'+F(`T_B = T_A + T_C = ${v.TA+v.TC} N·m`),
+'مقطع في AB ثم مقطع في BC:'+F(`T_AB = T_A = ${v.TA} N·m`)+F(`T_BC = T_C = ${v.TC} N·m`),
+'من معادلة القص للعمود المصمت:'+F('d = ∛(16T / (π τ))'),
+`(a)<div class="f w">d_AB = ${f(a.d)} mm</div>(b)<div class="f w">d_BC = ${f(c.d)} mm</div>`]}}},
+{n:'ملف Torsion: مسألة 1',q:'<h3>مسألة 1 من ملف Torsion: البرونز والفولاذ</h3>أنبوب برونز (75/50 mm) فوق عمود فولاذ مصمت قطره 50 mm، مثبتان معاً، عزم 3 kN·m. أوجد أقصى قص في كل مادة.',
+in:{T:['T kN·m',3],Do:['القطر الخارجي mm',75],Di:['قطر الفولاذ mm',50],Gb:['G برونز GPa',35],Gs:['G فولاذ GPa',83]},
+run(v){const Js=P*v.Di**4/32,Jb=P*(v.Do**4-v.Di**4)/32,ks=v.Gs*Js,kb=v.Gb*Jb,Ts=v.T*ks/(ks+kb),Tb=v.T-Ts,ts=Ts*1e6*v.Di/2/Js,tb=Tb*1e6*v.Do/2/Jb;
+return{comp:1,segs:[{n:'المقطع المركب',T:v.T*1000,L:3,r:v.Do/2,ri:v.Di/2,tau:tb,ts,tin:tb*v.Di/v.Do}],marks:['تثبيت','',v.T+' kN·m'],steps:[
+'العمودان مثبتان معاً، فالعزم يتوزع وزاوية الالتواء متساوية:'+F('T = T_s + T_b')+F('θ_s = θ_b → T_s/(G_s J_s) = T_b/(G_b J_b)'),
+'العزم القطبي لكل مقطع:'+F(`J_s = π d⁴/32 = ${f(Js/1e6,4)}e6 mm⁴`)+F(`J_b = π(D⁴−d⁴)/32 = ${f(Jb/1e6,4)}e6 mm⁴`),
+'كل مادة تأخذ حصة بنسبة صلابتها GJ:'+F(`T_s = ${f(Ts,3)} kN·m`)+F(`T_b = ${f(Tb,3)} kN·m`),
+`أقصى قص عند السطح الخارجي لكل مادة (τ = Tr/J):<div class="f w">τ_steel = ${f(ts)} MPa</div><div class="f w">τ_bronze = ${f(tb)} MPa</div>`]}}}];
+let L=0,V={},R,B,seg=0,step=1,yaw=-.5,pit=.35;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+const hue=u=>u>1.001?290:220*(1-Math.max(0,u)),tauOf=i=>R.comp?R.segs[i].tau:R.segs[i].tau*(R.segs[i].r/B.segs[i].r)**3,limit=()=>R.comp?Math.max(B.segs[0].ts,B.segs[0].tau):V.t;
+function load(i){L=i;$('lm').value=100;$('lv').textContent='100%';seg=0;step=1;const l=LABS[i];V={};$('q').innerHTML=l.q;$('in').innerHTML='';
+for(const k in l.in){V[k]=l.in[k][1];const e=document.createElement('label');e.innerHTML=l.in[k][0]+` <input type="number" step="any" value="${V[k]}">`;e.querySelector('input').dataset.k=k;e.querySelector('input').oninput=x=>{const n=parseFloat(x.target.value);if(n>0){V[k]=n;calc()}};$('in').append(e)}
+[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));calc()}
+function calc(){R=LABS[L].run(V);const o={};for(const k in LABS[L].in)o[k]=LABS[L].in[k][1];B=LABS[L].run(o);live();$('segs').innerHTML='';R.segs.forEach((s,j)=>{const b=document.createElement('button');b.textContent=s.n;b.setAttribute('aria-pressed',j==seg);b.onclick=()=>{seg=j;calc()};$('segs').append(b,' ')});steps();draw();sec()}
+function live(){const t=x=>x.segs.map(s=>x.comp?`steel ${f(s.ts)} / bronze ${f(s.tau)} MPa`:`${s.n}: d = ${f(2*s.r)} mm`);const a=t(R),b=t(B);$('live').innerHTML='<b>نتيجة الأحمال الحالية</b>'+a.map((x,i)=>`<div>${x}${x!=b[i]?` <span class="w">(الأصل: ${b[i].split(/[:=] /).pop()})</span>`:''}</div>`).join('')}
+function steps(){$('st').innerHTML=B.steps.slice(0,step).map(s=>`<li>${s}</li>`).join('');$('nx').disabled=step>=B.steps.length}
+function size(c,h){const w=c.clientWidth,r=devicePixelRatio||1;c.width=w*r;c.height=h*r;c.style.height=h+'px';const g=c.getContext('2d');g.scale(r,r);return[g,w,h]}
+function draw(){const[g,w,h]=size($('v'),270),n=R.segs.length,len=6,rm=Math.max(...B.segs.map(s=>s.r)),m0=Math.max(...B.segs.map(s=>s.T)),H=t=>hue(t/limit()),k=($('tw').value/100)*1.6,sc=Math.min(w/8,60),Q=[];
+const pr=(x,y,z)=>{const X=x*Math.cos(yaw)+z*Math.sin(yaw),Z=-x*Math.sin(yaw)+z*Math.cos(yaw),Y=y*Math.cos(pit)-Z*Math.sin(pit);return[w/2+X*sc,h/2-Y*sc,y*Math.sin(pit)+Z*Math.cos(pit)]};
+const tot=B.segs.reduce((a,s)=>a+s.T/s.r**4,0),X=i=>R.pul&&i==1?-.6:-3+i*len/n,phi=x=>{let u=R.pul?(x<-.6?(x+3)/2.4:1+(x+.6)/3.6):(x+len/2)/len*n,a=0;if(R.pul)return k*.8*(u<1?(1-u)*R.segs[0].T:(u-1)*R.segs[1].T)/m0;R.segs.forEach((s,i)=>a+=s.T/B.segs[i].r**4*Math.min(1,Math.max(0,u-i)));return k*a/tot};
+function cyl(x0,x1,r,hue,tw,cap){const N=20,M=x1-x0<.5?1:10;for(let i=0;i<M;i++){const a=x0+(x1-x0)*i/M,b=x0+(x1-x0)*(i+1)/M;for(let j=0;j<N;j++){const p=(x,j)=>{const t=j/N*2*P+(tw?phi(x):0);return pr(x,r*Math.cos(t),r*Math.sin(t))};const q=[p(a,j),p(b,j),p(b,j+1),p(a,j+1)];Q.push([q,`hsl(${hue} ${hue<0?0:55}% ${35+22*Math.cos(j/N*2*P-.6)+(j%5?0:18)}%)`])}}
+if(cap)for(const x of[x0,x1]){Q.push([[...Array(N)].map((_,j)=>pr(x,r*Math.cos(j/N*2*P),r*Math.sin(j/N*2*P))),`hsl(${hue} ${hue<0?0:40}% 62%)`])}}
+const U=.5/rm;
+if(R.comp){const s=R.segs[0];cyl(-3,1,.65,H(s.tau),1,1);cyl(1,3,.65*s.ri/s.r,H(s.ts),1,1)}
+else R.segs.forEach((s,i)=>cyl(X(i),X(i+1),B.segs[i].r*U,H(tauOf(i)),1,1));
+if(R.pul)for(const x of[-3,-.6,3])cyl(x-.12,x+.12,.9,-1,1,1);else cyl(-3.25,-3,1,-1,0,1);
+Q.sort((a,b)=>a[0].reduce((s,p)=>s+p[2],0)/a[0].length-b[0].reduce((s,p)=>s+p[2],0)/b[0].length);
+for(const[q,c]of Q){g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=g.strokeStyle=c;g.fill();g.stroke()}
+g.fillStyle=css('--i');g.font='13px system-ui';g.textAlign='center';R.marks.forEach((m,i)=>{const p=pr(X(i*n/2),1.25,0);g.fillText(m,p[0],p[1])});
+const mark=(x,r,txt)=>{let q;for(let j=0;j<20;j++){const a=j/20*2*P,p=pr(x,r*Math.cos(a),r*Math.sin(a));if(!q||p[2]>q[2])q=p}g.beginPath();g.arc(q[0],q[1],6,0,7);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.fill();g.stroke();g.fillStyle=css('--i');g.fillText(txt,q[0],q[1]+24)};
+if(R.comp){const s=R.segs[0];mark(-1,.65,'τmax bronze');mark(2,.65*s.ri/s.r,'τmax steel')}else{const i=tauOf(1)>tauOf(0)?1:0;mark((X(i)+X(i+1))/2,B.segs[i].r*U,'τmax')}}
+function sec(){const[g,w,h]=size($('s'),200),s=R.segs[seg],r=80,cx=97,cy=100,t=$('rho').value/100,D=R.comp?s.r:B.segs[seg].r,rho=t*D,inSteel=R.comp&&rho<=s.ri;
+const tau=R.comp?(inSteel?s.ts*rho/s.ri:s.tau*rho/s.r):tauOf(seg)*t,lim=limit(),mx=Math.max(lim,R.comp?Math.max(s.ts,s.tau):tauOf(seg));
+const at=x=>R.comp?(x<=s.ri/s.r?s.ts*x*s.r/s.ri:s.tau*x):tauOf(seg)*x;
+for(let i=40;i>0;i--){g.beginPath();g.arc(cx,cy,r*i/40,0,7);g.fillStyle=`hsl(${hue(at(i/40-.001)/lim)} 75% 48%)`;g.fill()}
+g.strokeStyle=css('--i');g.lineWidth=2;g.beginPath();g.arc(cx,cy,r*t,0,7);g.stroke();
+for(let j=1;j<5;j++){const y=cy-r*j/4+2,e=cx+55*at(j/4-.001)/mx;g.beginPath();g.moveTo(cx,y);g.lineTo(e,y);g.lineTo(e-6,y-4);g.moveTo(e,y);g.lineTo(e-6,y+4);g.stroke()}g.fillStyle=css('--i');g.fillText('τmax',cx-18,14);
+const x0=206,W=w-x0-10;g.beginPath();g.moveTo(x0,180);g.lineTo(x0+W,180);g.moveTo(x0,180);g.lineTo(x0,20);g.stroke();
+const ly=180-150*lim/mx;g.setLineDash([5,4]);g.strokeStyle=css('--w');g.beginPath();g.moveTo(x0,ly);g.lineTo(x0+W,ly);g.stroke();g.setLineDash([]);g.strokeStyle=css('--a');g.beginPath();for(let i=0;i<=100;i++){const x=i/100,y=180-150*at(x)/mx;i?g.lineTo(x0+W*x,y):g.moveTo(x0,y)}g.stroke();
+g.fillStyle=css('--w');g.beginPath();g.arc(x0+W*t,180-150*tau/mx,5,0,7);g.fill();g.fillStyle=css('--i');g.fillText('τ',x0+8,18);g.fillText('r',x0+W-5,195);
+$('leg').innerHTML=`<span style="flex:2">0</span><span style="flex:2">${f(lim/2,1)}</span><span style="flex:1">${f(lim,1)} MPa</span>`;
+const tm=R.comp?Math.max(s.ts,s.tau):Math.max(tauOf(0),tauOf(1));let ok=tm<=lim*1.001,th='';if(L==0){const a=32*Math.abs(2*V.T2-V.T1)*V.L*1e6/(P*V.G*1e3*(2*B.segs[0].r)**4)*180/P;th=`<div>زاوية الدوران ${f(a)}° والمسموح ${V.a}°</div>`;ok=ok&&a<=V.a*1.001}
+$('stat').innerHTML=(R.comp?'<div>السؤال لا يعطي إجهاداً مسموحاً. الحد هنا هو أقصى قص عند حمل السؤال، للمقارنة فقط.</div>':'<div>الرسم بقطر التصميم الأصلي تحت الأحمال الحالية.</div>')+`<div>أقصى قص ${f(tm)} من ${f(lim)} MPa</div>`+th+`<b class="w">${ok?'ضمن الحد ✓':R.comp?'أعلى من حمل السؤال':'تجاوز المسموح ✗'}</b>`;
+$('rv').textContent=`r = ${f(rho,1)} mm   τ = ${f(tau)} MPa`+(R.comp?(inSteel?'  (steel)':'  (bronze)'):'')}
+LABS.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l.n;b.onclick=()=>load(i);$('tabs').append(b)});
+$('lm').oninput=e=>{const m=e.target.value/100;$('lv').textContent=e.target.value+'%';for(const i of $('in').querySelectorAll('input')){const k=i.dataset.k;if(['T1','T2','TA','TC','T'].includes(k)){V[k]=+(LABS[L].in[k][1]*m).toFixed(2);i.value=V[k]}}calc()};$('all').onclick=()=>{yaw=-.5;pit=.35;$('tw').value=50;$('rho').value=100;load(L)};$('tw').oninput=draw;$('rho').oninput=sec;$('nx').onclick=()=>{step++;steps()};$('rs').onclick=()=>{step=1;steps()};
+let D;const v=$('v');v.onpointerdown=e=>{D=[e.clientX,e.clientY];v.setPointerCapture(e.pointerId)};v.onpointerup=v.onpointercancel=()=>D=0;
+v.onpointermove=e=>{if(!D)return;yaw+=(e.clientX-D[0])*.01;pit=Math.max(-1.2,Math.min(1.2,pit+(e.clientY-D[1])*.01));D=[e.clientX,e.clientY];draw()};
+onresize=()=>{draw();sec()};load(0);
+</script></body></html>
